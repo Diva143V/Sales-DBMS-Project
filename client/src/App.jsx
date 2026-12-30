@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Compass, FileSpreadsheet, LayoutDashboard, LogOut, Menu, Plus, Search,
+  Compass, FileSpreadsheet, LayoutDashboard, LogOut, Menu, Palette, Plus, Search,
   UploadCloud, UserCheck, Users, X, ZoomIn, ZoomOut
 } from 'lucide-react';
 import { apiClient, setAuthToken } from './api/client.js';
@@ -14,6 +14,12 @@ import { ImportExportTab } from './components/ImportExportTab.jsx';
 import { CompanyDrawer } from './components/CompanyDrawer.jsx';
 import { ContactModal } from './components/ContactModal.jsx';
 import { GuidedTour } from './components/GuidedTour.jsx';
+
+const THEMES = [
+  { id: 'lagoon', label: 'Lagoon Light' },
+  { id: 'slate', label: 'Slate Minimal' },
+  { id: 'dark', label: 'Neutral Dark' }
+];
 
 const BASE_TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -46,6 +52,9 @@ export function App() {
   const [zoomPct, setZoomPct] = useState(
     () => clampZoom(localStorage.getItem('angsana_ui_zoom') || 100)
   );
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem('angsana_ui_theme') || 'lagoon'
+  );
   const [tourOpen, setTourOpen] = useState(false);
 
   const searchInputRef = useRef(null);
@@ -60,6 +69,15 @@ export function App() {
     document.documentElement.style.fontSize = `${(zoomPct / 100) * 16}px`;
     localStorage.setItem('angsana_ui_zoom', String(zoomPct));
   }, [zoomPct]);
+
+  useEffect(() => {
+    if (theme === 'lagoon') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    localStorage.setItem('angsana_ui_theme', theme);
+  }, [theme]);
 
   // Supabase session listener when deployed
   useEffect(() => {
@@ -254,6 +272,17 @@ export function App() {
               </span>
             </div>
           )}
+
+          <label className="theme-select-wrap" title="Switch interface color theme">
+            <span className="sidebar-identity-label">
+              <Palette size={14} strokeWidth={1.75} aria-hidden="true" /> Theme
+            </span>
+            <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+              {THEMES.map((t) => (
+                <option key={t.id} value={t.id}>{t.label}</option>
+              ))}
+            </select>
+          </label>
 
           {isDeployed ? (
             <div className="sidebar-identity">
