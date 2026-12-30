@@ -8,8 +8,22 @@ export class ApiError extends Error {
   }
 }
 
+let authToken = null;
+
+export function setAuthToken(token) {
+  authToken = token || null;
+}
+
+function withAuth(headers = {}) {
+  if (!authToken) return headers;
+  return { ...headers, Authorization: `Bearer ${authToken}` };
+}
+
 async function request(url, options = {}) {
-  const res = await fetch(url, options);
+  const res = await fetch(url, {
+    ...options,
+    headers: withAuth(options.headers || {})
+  });
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json() : null;
   if (!res.ok) {
@@ -31,6 +45,7 @@ function toQueryString(params = {}) {
 }
 
 export const apiClient = {
+  getMe: ({ signal } = {}) => request('/api/me', { signal }),
   getKpis: ({ signal } = {}) => request('/api/kpis', { signal }),
   getLookups: ({ signal } = {}) => request('/api/lookups', { signal }),
 
