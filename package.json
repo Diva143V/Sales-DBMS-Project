@@ -1,0 +1,32 @@
+{
+  "name": "resort-sales-dbms",
+  "version": "1.0.0",
+  "description": "Resort Sales DBMS Phase 1 — Local SQLite & ES-module dashboard replacing Sales Database 2026.xlsx",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server/index.js",
+    "build": "vite build",
+    "dev:client": "vite",
+    "seed": "node src/scripts/seed.js",
+    "test": "node --test test/**/*.test.js",
+    "backup": "node src/scripts/backup.js",
+    "restore": "node src/scripts/restore.js"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  }
+}
