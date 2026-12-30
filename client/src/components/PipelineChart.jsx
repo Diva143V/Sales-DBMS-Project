@@ -41,7 +41,7 @@ export function PipelineChart({ kpis, onSelectSegment }) {
             cy="82"
             r={radius}
             fill="none"
-            stroke="#edf1f2"
+            stroke="var(--rule)"
             strokeWidth="10"
           />
           {arcs.map((arc) => (

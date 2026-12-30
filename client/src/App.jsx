@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Compass, FileSpreadsheet, LayoutDashboard, LogOut, Menu, Palette, Plus, Search,
+  BarChart3, Compass, FileSpreadsheet, LayoutDashboard, LogOut, Menu, Palette, Plus, Search,
   UploadCloud, UserCheck, Users, X, ZoomIn, ZoomOut
 } from 'lucide-react';
 import { apiClient, setAuthToken } from './api/client.js';
@@ -15,6 +15,8 @@ import { CompanyDrawer } from './components/CompanyDrawer.jsx';
 import { ContactModal } from './components/ContactModal.jsx';
 import { GuidedTour } from './components/GuidedTour.jsx';
 
+const AnalyticsTab = lazy(() => import('./components/AnalyticsTab.jsx'));
+
 const THEMES = [
   { id: 'lagoon', label: 'Lagoon Light' },
   { id: 'slate', label: 'Slate Minimal' },
@@ -23,6 +25,7 @@ const THEMES = [
 
 const BASE_TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'directory', label: 'Directory', icon: Users },
   { id: 'sheet', label: 'Excel Sheet', icon: FileSpreadsheet },
   { id: 'import', label: 'Import & Export', icon: UploadCloud }
@@ -415,6 +418,21 @@ export function App() {
               onOpenImport={() => setActiveTab('import')}
               onOpenCompany={(id) => setDrawerCompanyId(id)}
             />
+          )}
+
+          {activeTab === 'analytics' && (
+            <Suspense fallback={<p className="muted">Loading analytics…</p>}>
+              <AnalyticsTab
+                refreshVersion={refreshVersion}
+                onFilterDirectory={(patch) => {
+                  setQuery('');
+                  setFilterIntent({ ...patch, _nonce: Date.now() });
+                  setActiveTab('directory');
+                }}
+                onOpenCompany={(id) => setDrawerCompanyId(id)}
+                showToast={showToast}
+              />
+            </Suspense>
           )}
 
           {activeTab === 'directory' && (
